@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("UI_Jaka")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+65e6108ddb0b74eb0a6b9f925b19a6854f1bd22c")]
 [assembly: System.Reflection.AssemblyProductAttribute("UI_Jaka")]
 [assembly: System.Reflection.AssemblyTitleAttribute("UI_Jaka")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -12,6 +12,7 @@ using jakaApi;       // SDK của JAKA
 using jkType;
 using UI_Jaka.Core;        // Namespace chứa kiểu dữ liệu (JointValue, Pose,...)
 using UI_Jaka.MVVM.Model;
+using UI_Jaka.MVVM.View;
 using static UI_Jaka.MVVM.Model.RobotState;
 
 namespace UI_Jaka.MVVM.ViewModel
@@ -95,6 +96,9 @@ namespace UI_Jaka.MVVM.ViewModel
             }
         }
 
+
+
+
         // property robotState and timer to update 
         private readonly DispatcherTimer _pollTimer;
 
@@ -108,6 +112,53 @@ namespace UI_Jaka.MVVM.ViewModel
                 OnPropertyChanged();
             }
         }
+        // =============================
+        // PAYLOAD INPUT BINDING
+        // =============================
+        private double _payloadMass;
+        public double PayloadMass
+        {
+            get => _payloadMass;
+            set { _payloadMass = value; OnPropertyChanged(); }
+        }
+
+        private double _centroidX;
+        public double CentroidX
+        {
+            get => _centroidX;
+            set { _centroidX = value; OnPropertyChanged(); }
+        }
+
+        private double _centroidY;
+        public double CentroidY
+        {
+            get => _centroidY;
+            set { _centroidY = value; OnPropertyChanged(); }
+        }
+
+        private double _centroidZ;
+        public double CentroidZ
+        {
+            get => _centroidZ;
+            set { _centroidZ = value; OnPropertyChanged(); }
+        }
+        private bool _isEditingPayload = false;
+        public bool IsEditingPayload
+        {
+            get => _isEditingPayload;
+            set
+            {
+                _isEditingPayload = value;
+                OnPropertyChanged();
+            }
+        }
+
+        public double RobotPayloadMass { get; set; }
+        public double RobotPayloadX { get; set; }
+        public double RobotPayloadY { get; set; }
+        public double RobotPayloadZ { get; set; }
+
+
 
 
         private void RefreshCommands()
@@ -120,6 +171,7 @@ namespace UI_Jaka.MVVM.ViewModel
             (EmergencyStopCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (PowerToggleCommand as RelayCommand)?.RaiseCanExecuteChanged();
             (EnableToggleCommand as RelayCommand)?.RaiseCanExecuteChanged();
+            (SetPayloadCommand as RelayCommand)?.RaiseCanExecuteChanged();
         }
         // ================================
         //  COMMANDS
@@ -133,7 +185,11 @@ namespace UI_Jaka.MVVM.ViewModel
         public ICommand EmergencyStopCommand { get; }
         public ICommand PowerToggleCommand { get; }
         public ICommand EnableToggleCommand { get; }
-       
+        public ICommand SetPayloadCommand { get; }
+        public ICommand BeginEditPayloadCommand { get; }
+        public ICommand EndEditPayloadCommand { get; }
+
+
         // ================================
         // INTERNAL FIELDS
         // ================================
@@ -154,7 +210,12 @@ namespace UI_Jaka.MVVM.ViewModel
             PowerToggleCommand = new RelayCommand(o => TogglePower(), o => Connected);
 
             EnableToggleCommand = new RelayCommand(o => ToggleEnable(), o => Connected && PowerOn);
-           
+            SetPayloadCommand = new RelayCommand(o => SetPayload(), o => Connected && Enabled);
+            BeginEditPayloadCommand = new RelayCommand(o => IsEditingPayload = true);
+            EndEditPayloadCommand = new RelayCommand(o => IsEditingPayload = false);
+
+
+
             // Initialize polling timer
             _pollTimer = new DispatcherTimer();
             _pollTimer.Interval = TimeSpan.FromMilliseconds(200);
@@ -182,63 +243,6 @@ namespace UI_Jaka.MVVM.ViewModel
             else Log($"❌ Kết nối thất bại! Code: {ret}");
 
         }
-
-        //private void PowerOn()
-        //{
-        //    Log("Đang Power ON...");
-
-        //    int ret = jakaAPI.power_on(ref rshd);
-
-
-
-        //    if (ret == 0) Log("⚡ Power ON thành công!");
-        //    else Log($"❌ Power ON thất bại! Code: {ret}");
-        //}
-
-        //private void Enable()
-        //{
-        //    Log("Đang Enable Robot...");
-
-        //    int ret = jakaAPI.enable_robot(ref rshd);
-
-        //    Enabled = ret == 0;
-
-        //    if (Enabled) Log("💡 Robot đã Enable!");
-        //    else Log($"❌ Enable thất bại! Code: {ret}");
-        //}
-
-        //private void Disable()
-        //{
-        //    Log("🛑 Đang Disable Robot...");
-
-        //    int ret = jakaAPI.disable_robot(ref rshd);
-        //    if (ret == 0)
-        //    {
-        //        Enabled = false;
-        //        Log("🛑 Robot đã Disable (Servo tắt)!");
-        //    }
-        //    else
-        //        Log($"❌ Disable thất bại! Code: {ret}");
-        //}
-
-        //private void PowerOff()
-        //{
-        //    if (Enabled)
-        //    {
-        //        Log("⚠️ Không thể Power OFF khi robot đang Enable!");
-        //        return;
-        //    }
-
-        //    Log("⏻ Đang Power OFF...");
-
-        //    int ret = jakaAPI.power_off(ref rshd);
-
-        //    if (ret == 0)
-        //        Log("⏻ Power OFF thành công!");
-        //    else
-        //        Log($"❌ Power OFF thất bại! Code: {ret}");
-        //}
-
         private void Disconnect()
         {
             Log("Đang ngắt kết nối...");
@@ -423,17 +427,58 @@ namespace UI_Jaka.MVVM.ViewModel
             int ret5 = jakaAPI.get_payload(ref rshd, ref payload);
 
             if (ret5 == 0)
-                RobotState.Payload = payload.mass;
+            {
+                RobotState.Payload.Mass = payload.mass;
+                RobotState.Payload.Cx = payload.centroid.x;
+                RobotState.Payload.Cy = payload.centroid.y;
+                RobotState.Payload.Cz = payload.centroid.z;
+
+                if(!IsEditingPayload)
+                {
+                    RobotPayloadMass = payload.mass;
+                    RobotPayloadX = payload.centroid.x;
+                    RobotPayloadY = payload.centroid.y;
+                    RobotPayloadZ = payload.centroid.z;
+
+                    OnPropertyChanged(nameof(RobotPayloadMass));
+                    OnPropertyChanged(nameof(RobotPayloadX));
+                    OnPropertyChanged(nameof(RobotPayloadY));
+                    OnPropertyChanged(nameof(RobotPayloadZ));
+                }    
+                // Đồng bộ ngược về textbox
+                
+
+            }
+
 
             // 6. Mode
 
             //RobotState=newState;
             OnPropertyChanged(nameof(RobotState));
         }
+        private void SetPayload()
+        {
+            var win = new SetPayloadWindow();
 
+            win.DataContext = new SetPayloadViewModel(
+                rshd,
+                win,
+                RobotPayloadMass,
+                RobotPayloadX,
+                RobotPayloadY,
+                RobotPayloadZ
+            );
 
+            bool? result = win.ShowDialog();
+
+            if (result == true)
+            {
+                Log("Payload updated successfully!");
+            }
+        }
 
     }
+
 
 }
 

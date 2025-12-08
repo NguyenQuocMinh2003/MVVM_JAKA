@@ -136,7 +136,7 @@
                 <Border Background="#FFFFFF" CornerRadius="12" Padding="20" BorderBrush="#E0E0E0" BorderThickness="1">
                     <StackPanel>
                         <TextBlock Text="{Binding RobotState.PowerOn}" />
-                        
+
 
                         <TextBlock Text="{Binding RobotState.Enabled}" />
                         <TextBlock Text="{Binding RobotState.Error}" />
@@ -154,13 +154,78 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        
+                        <TextBlock Text="Payload Mass (kg):"/>
+                        <TextBlock Text="{Binding RobotState.Payload.Mass}" />
 
+                        <TextBlock Text="Centroid X (m):"/>
+                        <TextBlock Text="{Binding RobotState.Payload.Cx}" />
 
+                        <TextBlock Text="Centroid Y (m):"/>
+                        <TextBlock Text="{Binding RobotState.Payload.Cy}" />
+
+                        <TextBlock Text="Centroid Z (m):"/>
+                        <TextBlock Text="{Binding RobotState.Payload.Cz}" />
+                        <Button Content="Set Payload"
+        Width="120" Height="35"
+        Command="{Binding SetPayloadCommand}"/>
 
                     </StackPanel>
                 </Border>
+                <!--7 testt set-->
+                <Border Background="#FFFFFF" CornerRadius="12" Padding="20" BorderBrush="#E0E0E0" BorderThickness="1">
+                    <StackPanel>
+                        <GroupBox Header="Payload Setup" Margin="10">
+                            <StackPanel>
 
+                                <StackPanel Orientation="Horizontal" Margin="0 5">
+                                    <TextBlock Text="Mass (kg):" Width="100"/>
+
+                                    <TextBox Width="100">
+                                        <TextBox.Style>
+                                            <Style TargetType="TextBox">
+                                                <!-- Mặc định: luôn hiển thị giá trị từ robot -->
+                                                <Setter Property="Text"
+                        Value="{Binding RobotPayloadMass}" />
+
+                                                <Style.Triggers>
+                                                    <!-- Khi bắt đầu chỉnh -->
+                                                    <DataTrigger Binding="{Binding IsEditingPayload}"
+                                 Value="True">
+                                                        <Setter Property="Text"
+                                Value="{Binding PayloadMass, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBox.Style>
+                                    </TextBox>
+                                </StackPanel>
+
+
+                                <StackPanel Orientation="Horizontal" Margin="0 5">
+                                    <TextBlock Text="Centroid X:" Width="100"/>
+                                    <TextBox Text="{Binding CentroidX, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0 5">
+                                    <TextBlock Text="Centroid Y:" Width="100"/>
+                                    <TextBox Text="{Binding CentroidY, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0 5">
+                                    <TextBlock Text="Centroid Z:" Width="100"/>
+                                    <TextBox Text="{Binding CentroidZ, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                                </StackPanel>
+
+                                <Button Content="Set Payload"
+                Command="{Binding SetPayloadCommand}"
+                Margin="0 10"
+                Width="150"
+                Height="35"/>
+                            </StackPanel>
+                        </GroupBox>
+
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </ScrollViewer>
 

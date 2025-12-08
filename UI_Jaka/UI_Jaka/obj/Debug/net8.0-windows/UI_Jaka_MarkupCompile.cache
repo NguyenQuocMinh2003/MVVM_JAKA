@@ -5,16 +5,16 @@ winexe
 C#
 .cs
 C:\Users\Asus\Desktop\test\4_11_25\UI_Jaka\UI_Jaka\obj\Debug\net8.0-windows\
-UI_Jaka
+UI_Jaka_bg3g3l4r_wpftmp
 none
 false
-TRACE;DEBUG;NET;NET8_0;NETCOREAPP
+TRACE;RELEASE;NET;NET8_0;NETCOREAPP
 C:\Users\Asus\Desktop\test\4_11_25\UI_Jaka\UI_Jaka\App.xaml
-61893454318
+7737160685
 
-21-1733051510
-198-1127337667
-MainWindow.xaml;MVVM\View\FunctionView.xaml;MVVM\View\HomeView.xaml;MVVM\View\SettingView.xaml;Theme\MenuButtonTheme.xaml;Theme\TextBoxTheme.xaml;
+30-1638176254
+3962040291962
+MainWindow.xaml;MVVM\View\FunctionView.xaml;MVVM\View\HomeView.xaml;MVVM\View\SetPayloadWindow.xaml;MVVM\View\SettingView.xaml;Theme\MenuButtonTheme.xaml;Theme\TextBoxTheme.xaml;
 
 False
 

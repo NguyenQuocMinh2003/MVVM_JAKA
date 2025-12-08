@@ -51,18 +51,20 @@ namespace UI_Jaka.MVVM.Model
             set { _speedRatio = value; OnPropertyChanged(); }
         }
 
-        private double _payload;
-        public double Payload
+
+        public class PayloadInfo
+        {
+            public double Mass { get; set; }
+            public double Cx { get; set; }
+            public double Cy { get; set; }
+            public double Cz { get; set; }
+        }
+
+        private PayloadInfo _payload = new PayloadInfo();
+        public PayloadInfo Payload
         {
             get => _payload;
             set { _payload = value; OnPropertyChanged(); }
-        }
-
-        private int _mode;
-        public int Mode
-        {
-            get => _mode;
-            set { _mode = value; OnPropertyChanged(); }
         }
 
         // Bạn có thể thêm timestamp hoặc trạng thái chi tiết khác tại đây
